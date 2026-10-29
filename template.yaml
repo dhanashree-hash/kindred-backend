@@ -1,0 +1,78 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  Kindred demo — backend API. A serverless (zip-packaged) Lambda function behind
+  its own API Gateway. The auth service URL is supplied manually at deploy time
+  (from the auth-service stack's AuthServiceUrl output).
+
+Parameters:
+  SecretKey:
+    Type: String
+    Default: "kindred-demo-secret-change-before-production-use!!"
+    Description: >
+      Shared key — must match the value used by the auth-service stack.
+    MinLength: 32
+    NoEcho: true
+
+  AuthServiceUrl:
+    # Supply this at deploy time with the auth-service stack's "AuthServiceUrl"
+    # CloudFormation output, WITHOUT a trailing slash,
+    # e.g. https://abc123.execute-api.us-east-1.amazonaws.com/prod
+    Type: String
+    Description: Base URL of the deployed auth service (no trailing slash).
+    AllowedPattern: "^https?://.+[^/]$"
+    ConstraintDescription: Must be an http(s) URL with no trailing slash.
+
+Globals:
+  Function:
+    Timeout: 30
+    MemorySize: 512
+    Runtime: python3.14
+    Architectures:
+      - x86_64
+    Environment:
+      Variables:
+        KINDRED_ENV: production
+        KINDRED_SECRET_KEY: !Ref SecretKey
+        KINDRED_SEED_DEMO: "1"
+
+Resources:
+
+  BackendFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: kindred-backend
+      CodeUri: .
+      Handler: backend.main.handler
+      Environment:
+        Variables:
+          BACKEND_DATABASE_URL: "sqlite:////tmp/backend.db"
+          # backend calls auth-service to verify tokens + list users.
+          AUTH_SERVICE_URL: !Ref AuthServiceUrl
+      Events:
+        Proxy:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref BackendApi
+            Path: /{proxy+}
+            Method: ANY
+        Root:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref BackendApi
+            Path: /
+            Method: ANY
+
+  # HTTP API with the implicit "$default" stage: served at the domain root with
+  # no stage segment in the path.
+  BackendApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: $default
+
+Outputs:
+  BackendUrl:
+    Description: >
+      Public base URL for the backend API (no trailing slash). Copy this value
+      verbatim into the frontend stack's BackendUrl parameter.
+    Value: !Sub "https://${BackendApi}.execute-api.${AWS::Region}.amazonaws.com"
