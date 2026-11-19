@@ -3,6 +3,7 @@ from datetime import datetime
 from fastapi import APIRouter, Query
 
 from ..deps import CurrentUser, Db, Lens
+from ..logging_setup import log
 from ..privacy import handle_for
 from ..schemas import WorkshopCardOut, WorkshopOut, SessionOut, ProfileOut
 from ..services import booking, catalog, pairing
@@ -49,7 +50,10 @@ def list_workshops(
     try:
         resp = httpx.get(_auth_url("/auth/users"), timeout=5.0)
         all_users = _users_from_response(resp) if resp.status_code == 200 else []
+        if resp.status_code != 200:
+            log.warning("auth.list_users.failed status=%d", resp.status_code)
     except Exception:
+        log.exception("auth.list_users.error")
         all_users = []
 
     candidates = pairing.candidate_map(db, user, [c.workshop for c in cards], lens, all_users)

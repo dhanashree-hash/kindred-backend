@@ -12,6 +12,7 @@ from fastapi import HTTPException, Security
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from . import config
+from .logging_setup import log
 from .models import UserClaims
 
 _bearer = HTTPBearer(auto_error=True)
@@ -26,9 +27,11 @@ def verify_token(token: str) -> UserClaims:
     try:
         resp = httpx.post(_auth_url("/auth/verify"), json={"token": token}, timeout=5.0)
     except httpx.RequestError as exc:
+        log.error("auth.verify.unreachable error=%r", exc)
         raise HTTPException(status_code=503, detail="Auth service unavailable.") from exc
 
     if resp.status_code != 200:
+        log.warning("auth.verify.rejected status=%d", resp.status_code)
         raise HTTPException(status_code=401, detail="Invalid or expired token.")
 
     data = resp.json()

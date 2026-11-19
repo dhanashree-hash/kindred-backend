@@ -4,6 +4,7 @@ from fastapi import APIRouter, HTTPException
 
 from ..auth_client import _auth_url
 from ..deps import CurrentUser, Db, Lens
+from ..logging_setup import log
 from ..privacy import handle_for
 from ..schemas import MeOut, ProfileOut, ProfileUpdateIn
 from ..services import catalog
@@ -63,9 +64,11 @@ def update_me(body: ProfileUpdateIn, user: CurrentUser, db: Db, lens: Lens):
             timeout=5.0,
         )
     except httpx.RequestError as exc:
+        log.error("auth.update_profile.unreachable user_id=%s error=%r", user.user_id, exc)
         raise HTTPException(status_code=503, detail="Auth service unavailable.") from exc
 
     if resp.status_code != 200:
+        log.warning("auth.update_profile.failed user_id=%s status=%d", user.user_id, resp.status_code)
         raise HTTPException(status_code=resp.status_code, detail=resp.json().get("detail", "Update failed."))
 
     data = resp.json()

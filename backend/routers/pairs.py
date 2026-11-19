@@ -1,6 +1,7 @@
 from fastapi import APIRouter, HTTPException
 
 from ..deps import CurrentUser, Db, Lens
+from ..logging_setup import log
 from ..models import Workshop
 from ..privacy import handle_for
 from ..schemas import (
@@ -41,8 +42,9 @@ def _get_all_users(db):
                 )
                 for u in resp.json()
             ]
+        log.warning("auth.list_users.failed status=%d", resp.status_code)
     except Exception:
-        pass
+        log.exception("auth.list_users.error")
     return []
 
 

@@ -4,6 +4,7 @@ from fastapi import APIRouter, HTTPException
 from sqlalchemy import select
 
 from ..deps import CurrentUser, Db, Lens
+from ..logging_setup import log
 from ..models import Session, Workshop
 from ..privacy import handle_for
 from ..schemas import (
@@ -58,8 +59,9 @@ def _get_all_users(app_state):
                 )
                 for u in resp.json()
             ]
+        log.warning("auth.list_users.failed status=%d", resp.status_code)
     except Exception:
-        pass
+        log.exception("auth.list_users.error")
     return []
 
 
