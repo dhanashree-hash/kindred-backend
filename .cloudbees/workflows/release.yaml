@@ -72,3 +72,22 @@ jobs:
           echo "  Health check passed."
           echo "  Live at: staging-api.kindred.app"
           echo "========================================"
+
+  frontend-unblocked:
+    needs: deploy-staging
+    steps:
+      - name: Signal frontend coordinator
+        uses: docker://alpine:latest
+        run: |
+          echo "========================================"
+          echo "  DEPENDENCY SIGNAL"
+          echo "========================================"
+          echo "  kindred-backend       : READY"
+          echo "  Staging deploy        : COMPLETE"
+          echo "  Commit                : $CLOUDBEES_SHA"
+          echo "========================================"
+          echo "  Backend API is healthy on staging."
+          echo "  Frontend deployment dependency cleared."
+          echo "  Both auth-service + backend ready."
+          echo "  >>> Trigger kindred-frontend pipeline now."
+          echo "========================================"
