@@ -80,7 +80,7 @@ app = create_app()
 # AWS Lambda entry point (API Gateway proxy → ASGI via Mangum).
 from mangum import Mangum  # noqa: E402
 
-_magnum = Mangum(app)
+_mangum = Mangum(app)
 
 
 def handler(event, context):
@@ -89,7 +89,7 @@ def handler(event, context):
     start = time.perf_counter()
     log.info("lambda.invoke.start method=%s path=%s", method, path)
     try:
-        response = _magnum(event, context)
+        response = _mangum(event, context)
     except Exception:
         log.exception(
             "lambda.invoke.failed method=%s path=%s duration_ms=%.1f",
