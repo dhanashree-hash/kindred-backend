@@ -6,8 +6,8 @@ Kindred Backend API service — FastAPI + Python
 Automated 4-stage CloudBees release pipeline:
 - Unit Tests
 - Security Scan (SAST)
-- Build Verification  
+- Build Verification
 - Deploy to Staging
+- Frontend Unblocked Signal
 
-Triggered automatically on push to `main` and `feature/**` branches.
-
+Last triggered: 
