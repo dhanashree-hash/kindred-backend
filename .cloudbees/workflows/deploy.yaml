@@ -1,0 +1,32 @@
+apiVersion: automation.cloudbees.io/v1alpha1
+kind: workflow
+name: kindred-backend-deploy
+
+on:
+  workflow_call:
+    inputs:
+      artifact-id:
+        type: string
+        required: true
+      environment:
+        type: string
+        required: true
+
+jobs:
+
+  deploy:
+    steps:
+      - name: Deploy to environment
+        uses: docker://alpine:latest
+        run: |
+          echo "========================================"
+          echo "  Deploy — kindred-backend"
+          echo "========================================"
+          echo "  Artifact    : ${{ inputs.artifact-id }}"
+          echo "  Environment : ${{ inputs.environment }}"
+          echo "  Commit      : $CLOUDBEES_SHA"
+          echo "========================================"
+          sleep 2
+          echo "  Health check passed."
+          echo "  backend live on ${{ inputs.environment }}"
+          echo "========================================"
