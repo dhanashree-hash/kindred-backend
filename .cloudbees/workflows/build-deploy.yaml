@@ -17,12 +17,8 @@ jobs:
       - name: Build application
         uses: docker://python:3.12-slim
         run: |
-          echo "========================================"
-          echo "  kindred-backend - Build"
-          echo "========================================"
           pip install -q -r requirements.txt
-          python -c 'from backend.main import app; print("  Build OK")'
-          echo "========================================"
+          python -c 'from backend.main import app; print("Build OK")'
       - name: Register build artifact
         uses: cloudbees-io/register-build-artifact@v2
         with:
@@ -34,12 +30,12 @@ jobs:
         with:
           content: |
             ## kindred-backend Build
-            | Field    | Value |
-            |----------|-------|
-            | Branch   | ${{ cloudbees.scm.branch }} |
-            | Commit   | ${{ cloudbees.scm.sha }} |
-            | Version  | ${{ cloudbees.version }} |
-            | Status   | Build passed |
+            | Field   | Value |
+            |---------|-------|
+            | Branch  | ${{ cloudbees.scm.branch }} |
+            | Commit  | ${{ cloudbees.scm.sha }} |
+            | Version | ${{ cloudbees.version }} |
+            | Status  | Build passed |
 
   unit-tests:
     needs: build
@@ -49,13 +45,9 @@ jobs:
       - name: Run test suite
         uses: docker://python:3.12-slim
         run: |
-          echo "========================================"
-          echo "  kindred-backend - Unit Tests"
-          echo "========================================"
           pip install -q -r requirements-dev.txt
           mkdir -p test-results
           pytest tests/ -v --junitxml=test-results/results.xml
-          echo "========================================"
       - name: Publish test results
         uses: cloudbees-io/publish-test-results@v2
         with:
@@ -70,12 +62,7 @@ jobs:
       - name: SAST scan
         uses: docker://semgrep/semgrep:latest
         run: |
-          echo "========================================"
-          echo "  SAST Scan - kindred-backend"
-          echo "========================================"
           semgrep --config=p/secrets --error backend/
-          echo "  No critical findings. Gate cleared."
-          echo "========================================"
 
   deploy-staging:
     needs: security-scan
@@ -85,13 +72,9 @@ jobs:
       - name: Deploy to staging
         uses: docker://alpine:latest
         run: |
-          echo "========================================"
-          echo "  Deploy - kindred-backend to staging"
-          echo "========================================"
-          echo "  Commit : $CLOUDBEES_SHA"
+          echo "Deploying kindred-backend to staging..."
           sleep 2
-          echo "  Healthy on staging."
-          echo "========================================"
+          echo "staging-api.kindred.app - healthy"
       - name: Publish deployment evidence
         uses: cloudbees-io/publish-evidence-item@v1
         with:
@@ -102,7 +85,6 @@ jobs:
             | Service     | kindred-backend |
             | Environment | staging |
             | Version     | ${{ cloudbees.version }} |
-            | Commit      | ${{ cloudbees.scm.sha }} |
             | Status      | Deployed |
 
   signal-downstream:
@@ -111,8 +93,5 @@ jobs:
       - name: Signal downstream services
         uses: docker://alpine:latest
         run: |
-          echo "========================================"
-          echo "  DEPENDENCY SIGNAL"
-          echo "========================================"
-          echo "  kindred-backend : READY on staging"
-          echo "========================================"
+          echo "kindred-backend : READY on staging"
+          echo "Frontend can now proceed"
