@@ -1,13 +1,3 @@
 # kindred-backend
 
-Kindred Backend API service — FastAPI + Python
-
-## Pipeline
-Automated 4-stage CloudBees release pipeline:
-- Unit Tests
-- Security Scan (SAST)
-- Build Verification
-- Deploy to Staging
-- Frontend Unblocked Signal
-
-Last triggered: 
+Kindred service — updated 2026-12-10 08:45 UTC
