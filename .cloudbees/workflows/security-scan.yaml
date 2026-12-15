@@ -13,6 +13,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: cloudbees-io/checkout@v1
+        with:
+          fetch-depth: 0
       - name: SAST scan
         uses: cloudbees-io/sonarqube-bundled-sast-scan-code@v2
         with:
