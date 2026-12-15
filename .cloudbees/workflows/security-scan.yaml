@@ -14,6 +14,6 @@ jobs:
       - name: Checkout code
         uses: cloudbees-io/checkout@v1
       - name: SAST scan
-        uses: docker://semgrep/semgrep:latest
-        run: |
-          semgrep --config=p/secrets --error backend/
+        uses: cloudbees-io/sonarqube-bundled-sast-scan-code@v2
+        with:
+          language: LANGUAGE_PYTHON
