@@ -1,0 +1,19 @@
+apiVersion: automation.cloudbees.io/v1alpha1
+kind: workflow
+name: kindred-backend-security-scan
+
+# Runs on a push to any branch. Scan only: no build, no deploy.
+on:
+  push:
+    branches:
+      - '**'
+
+jobs:
+  security-scan:
+    steps:
+      - name: Checkout code
+        uses: cloudbees-io/checkout@v1
+      - name: SAST scan
+        uses: docker://semgrep/semgrep:latest
+        run: |
+          semgrep --config=p/secrets --error backend/
