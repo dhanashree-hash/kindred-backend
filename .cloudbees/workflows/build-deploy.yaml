@@ -7,6 +7,12 @@ on:
     branches:
       - main
       - feature/**
+  workflow_dispatch:
+    inputs:
+      triggered_by:
+        type: string
+        description: "Who or what triggered this run (for demo traceability)"
+        required: false
 
 jobs:
 
