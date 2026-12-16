@@ -2,11 +2,23 @@ apiVersion: automation.cloudbees.io/v1alpha1
 kind: workflow
 name: kindred-backend-security-scan
 
-# Runs on a push to any branch. Scan only: no build, no deploy.
+# Runs on a push to any branch, or manually. Scan only: no build, no deploy.
+# Manual runs can set scan_scope=clean to scan a single empty file, so the
+# published result has zero findings (demo use only; not a real clean scan).
 on:
   push:
     branches:
       - '**'
+  workflow_dispatch:
+    inputs:
+      scan_scope:
+        description: 'full = scan the whole repo, clean = scan one empty file (zero findings, demo only)'
+        required: false
+        default: 'full'
+        type: choice
+        options:
+          - full
+          - clean
 
 jobs:
   security-scan:
@@ -15,7 +27,14 @@ jobs:
         uses: cloudbees-io/checkout@v1
         with:
           fetch-depth: 0
-      - name: SAST scan
+      - name: SAST scan (full)
+        if: ${{ inputs.scan_scope != 'clean' }}
         uses: cloudbees-io/sonarqube-bundled-sast-scan-code@v2
         with:
           language: LANGUAGE_PYTHON
+      - name: SAST scan (clean, demo only)
+        if: ${{ inputs.scan_scope == 'clean' }}
+        uses: cloudbees-io/sonarqube-bundled-sast-scan-code@v2
+        with:
+          language: LANGUAGE_PYTHON
+          sonar-inclusion: backend/__init__.py
