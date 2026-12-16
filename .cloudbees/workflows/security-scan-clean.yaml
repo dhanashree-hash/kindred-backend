@@ -1,0 +1,22 @@
+apiVersion: automation.cloudbees.io/v1alpha1
+kind: workflow
+name: kindred-backend-security-scan-clean
+
+# DEMO ONLY. Manual run that scans a single empty file, so the published
+# SonarQube result for the branch has zero findings. This is not a real
+# clean scan. Run security-scan (or push a commit) to restore real results.
+on:
+  workflow_dispatch:
+
+jobs:
+  security-scan:
+    steps:
+      - name: Checkout code
+        uses: cloudbees-io/checkout@v1
+        with:
+          fetch-depth: 0
+      - name: SAST scan (one empty file)
+        uses: cloudbees-io/sonarqube-bundled-sast-scan-code@v2
+        with:
+          language: LANGUAGE_PYTHON
+          sonar-inclusion: backend/__init__.py
