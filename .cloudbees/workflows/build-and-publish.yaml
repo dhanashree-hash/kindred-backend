@@ -70,34 +70,23 @@ jobs:
         run: |
           semgrep --config=p/secrets --error backend/
 
-  deploy-staging:
+  publish-artifact:
     needs: security-scan
     steps:
-      - name: Checkout code
-        uses: cloudbees-io/checkout@v1
-      - name: Deploy to staging
+      - name: Publishing the artifact
         uses: docker://alpine:latest
         run: |
-          echo "Deploying kindred-backend to staging..."
+          echo "Publishing kindred-backend to the artifact repository"
           sleep 2
-          echo "staging-api.kindred.app - healthy"
-      - name: Publish deployment evidence
-        uses: cloudbees-io/publish-evidence-item@v1
-        with:
-          content: |
-            ## Deployment - staging
-            | Field       | Value |
-            |-------------|-------|
-            | Service     | kindred-backend |
-            | Environment | staging |
-            | Version     | ${{ cloudbees.version }} |
-            | Status      | Deployed |
+          echo "Published successfully"
+
 
   signal-downstream:
-    needs: deploy-staging
+    needs: publish-artifact
     steps:
       - name: Signal downstream services
         uses: docker://alpine:latest
         run: |
-          echo "kindred-backend : READY on staging"
+          echo "kindred-backend : artifact published"
           echo "Frontend can now proceed"
+
